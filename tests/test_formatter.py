@@ -111,6 +111,24 @@ class FormatterTests(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         self.assertIn("int main() {", output.getvalue())
 
+    def test_no_merge_conflict_markers_in_project_files(self) -> None:
+        tracked_files = [
+            Path("formatter.py"),
+            Path("README.md"),
+            Path("requirements.txt"),
+            Path("tests/test_formatter.py"),
+            Path("aa.ipynb"),
+        ]
+        markers = ("<<<" + "<<<<", "====" + "===", ">>>>" + ">>>")
+        for file_path in tracked_files:
+            text = file_path.read_text(encoding="utf-8")
+            for marker in markers:
+                self.assertNotIn(
+                    marker,
+                    text,
+                    msg=f"Found merge conflict marker {marker!r} in {file_path}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
